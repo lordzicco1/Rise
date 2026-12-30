@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}RiseVille | Stories worth staying for{% endblock %}
+
+{% block content %}
+<section class="relative isolate flex min-h-[620px] items-center overflow-hidden bg-[#142B42] sm:min-h-[690px]">
+    <div class="absolute inset-0 overflow-hidden">
+        <img class="h-full w-full object-cover" src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&amp;fit=crop&amp;w=2400&amp;q=85" alt="">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#142B42]/95 via-[#142B42]/75 to-[#142B42]/25"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#142B42]/55 via-transparent to-[#142B42]/10"></div>
+    </div>
+    <div class="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_.85fr] lg:px-8 lg:py-24">
+        <div class="text-white">
+            <p class="mb-6 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[.28em] text-[#C3DDF2]"><span class="h-px w-8 bg-gold"></span>A bookshop for the curious</p>
+            <h1 class="max-w-3xl font-display text-5xl leading-[1.04] sm:text-6xl md:text-7xl">Find a story<br><i class="font-normal text-[#C3DDF2]">that stays with you.</i></h1>
+            <p class="mt-7 max-w-xl leading-7 text-white/75">A thoughtful collection of books for new ideas, familiar comforts, and all the chapters still to come.</p>
+            <form action="{% url 'books:list' %}" class="mt-10 grid max-w-3xl gap-2 rounded-2xl border border-white/60 bg-white p-2.5 text-ink shadow-[0_24px_70px_-28px_rgba(0,0,0,.7)] sm:grid-cols-[minmax(0,1fr)_auto]" method="get" role="search">
+                <label class="flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 focus-within:bg-[#F7F9FC]">
+                    <span class="text-xl text-forest" aria-hidden="true">⌕</span>
+                    <span class="sr-only">Search books</span>
+                    <input class="min-w-0 w-full border-0 bg-transparent py-2 text-sm outline-none placeholder:text-slate-400" name="q" type="search" placeholder="Search by title, author, or genre">
+                </label>
+                <button class="rounded-xl bg-forest px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1C3C5D]" type="submit">Find a book <span class="ml-2" aria-hidden="true">&rarr;</span></button>
+            </form>
+            <div class="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/75">
+                <a class="group inline-flex items-center gap-2 transition hover:text-white" href="{% url 'books:list' %}?sort=new"><span class="h-px w-5 bg-gold transition-all group-hover:w-8"></span>Discover new arrivals</a>
+                <a class="group inline-flex items-center gap-2 transition hover:text-white" href="#genres"><span class="h-px w-5 bg-gold transition-all group-hover:w-8"></span>Browse by genre</a>
+            </div>
+        </div>
+        <aside class="relative hidden min-h-[390px] items-end justify-end lg:flex" aria-label="A featured book from RiseVille">
+            <div class="absolute right-4 top-4 h-64 w-64 rounded-full border border-white/15"></div>
+            <div class="absolute right-14 top-14 h-44 w-44 rounded-full border border-white/10"></div>
+            <div class="relative z-10 w-full max-w-sm rounded-3xl border border-white/20 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-xl">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-[.2em] text-[#C3DDF2]">A little something new</span><span class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20" aria-hidden="true">&#8599;</span></div>
+                {% if new_releases %}
+                    {% with featured_book=new_releases.0 %}
+                        <a class="mt-7 block overflow-hidden rounded-2xl bg-[#F1F3F6]" href="{{ featured_book.get_absolute_url }}" aria-label="Discover {{ featured_book.title }}">
+                            {% if featured_book.cover_image %}
+                                <img class="h-52 w-full object-contain transition duration-700 hover:scale-[1.03]" src="{{ featured_book.cover_image.url }}" alt="Cover of {{ featured_book.title }}">
+                            {% else %}
+                                <div class="flex h-52 flex-col items-center justify-center gap-3 px-6 text-center text-forest"><span class="text-3xl" aria-hidden="true">&#10047;</span><strong class="max-w-[14ch] font-display text-2xl leading-tight">{{ featured_book.title }}</strong><span class="text-sm text-muted">{{ featured_book.author }}</span></div>
+                            {% endif %}
+                        </a>
+                        <div class="mt-5 flex items-end justify-between gap-5"><div><p class="mb-0 text-xs text-white/60">Recently added</p><p class="mb-0 mt-1 font-display text-2xl">{{ featured_book.title }}</p></div><p class="mb-1 text-right text-xs leading-5 text-white/65">A new<br>chapter awaits</p></div>
+                    {% endwith %}
+                {% else %}
+                    <div class="mt-7 flex h-52 flex-col items-center justify-center rounded-2xl bg-[#F1F3F6] px-6 text-center text-forest"><span class="text-3xl" aria-hidden="true">&#10047;</span><p class="mb-0 mt-3 font-display text-2xl">Make room for a new story.</p></div>
+                    <div class="mt-5"><p class="mb-0 text-xs text-white/60">The RiseVille collection</p><p class="mb-0 mt-1 font-display text-2xl">Thoughtfully found</p></div>
+                {% endif %}
+            </div>
+            <div class="absolute bottom-28 -left-2 z-20 rounded-2xl border border-white/20 bg-[#F7F9FC] px-5 py-4 text-[#263B52] shadow-xl"><p class="mb-0 font-display text-2xl">Turn the page</p><p class="mb-0 mt-1 text-[10px] font-semibold uppercase tracking-[.2em] text-slate-500">find your next favorite</p></div>
+        </aside>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-16 sm:py-20 lg:px-8" id="new-releases">
+    <div class="mb-9 flex flex-wrap items-end justify-between gap-5">
+        <div><p class="text-xs font-semibold uppercase tracking-[.2em] text-[#397FB5]">Fresh off the shelf</p><h2 class="mt-3 font-display text-4xl text-[#263B52] sm:text-5xl">New arrivals</h2><p class="mt-3 max-w-lg text-sm leading-6 text-slate-500">Recently added to the RiseVille collection. Your next favorite might be right here.</p></div>
+        <a class="group inline-flex items-center gap-2 rounded-full border border-[#E1E7EE] px-5 py-3 text-sm font-semibold text-forest transition hover:border-forest hover:bg-white" href="{% url 'books:list' %}?sort=new">Explore all books <span class="transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+    </div>
+    {% if new_releases %}
+        <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+            {% for book in new_releases %}{% include "books/_book_card.html" with book=book %}{% endfor %}
+        </div>
+    {% else %}
+        <p class="rounded-2xl border border-dashed border-[#DDE4ED] bg-white/70 px-6 py-12 text-center text-slate-500">New reads will find their way onto this shelf soon.</p>
+    {% endif %}
+</section>
+
+<section class="overflow-hidden bg-[#EEF2F6] py-16 sm:py-20" id="about">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[.2em] text-forest">A slower kind of browsing</p>
+            <h2 class="mt-4 font-display text-4xl leading-tight text-[#263B52] md:text-5xl">Stories for every season of <span class="text-[#397FB5]">you.</span></h2>
+            <p class="mt-6 max-w-xl leading-8 text-slate-600">Some books open a new world. Others help you feel at home in the one you know. Find something worth carrying with you in our growing collection.</p>
+            <a class="mt-8 inline-flex items-center gap-2 rounded-lg bg-forest px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#1C3C5D]" href="{% url 'books:list' %}">Explore the collection <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="relative">
+            <div class="absolute -bottom-5 -left-5 h-32 w-32 rounded-2xl border border-forest/15"></div>
+            <img class="relative h-[330px] w-full rounded-2xl object-cover shadow-[0_28px_70px_-35px_rgba(27,52,39,.45)] sm:h-[440px]" src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="A stack of books waiting to be discovered" loading="lazy">
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-16 sm:py-20 lg:px-8" id="genres">
+    <div class="mb-9"><p class="text-xs font-semibold uppercase tracking-[.2em] text-[#397FB5]">Follow your curiosity</p><h2 class="mt-3 font-display text-4xl text-[#263B52] sm:text-5xl">Browse the shelves</h2><p class="mt-3 max-w-lg text-sm leading-6 text-slate-500">Pick a genre and see where the next page takes you.</p></div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for genre in genres %}
+            <a class="group flex min-h-36 items-end justify-between gap-5 overflow-hidden rounded-2xl border border-[#E7EBF0] bg-white p-6 no-underline transition hover:-translate-y-1 hover:border-[#DDE5EE] hover:shadow-xl" href="{% url 'books:list' %}?genre={{ genre|urlencode }}">
+                <div><span class="text-xs font-semibold uppercase tracking-[.16em] text-[#397FB5]">Explore genre</span><h3 class="mb-0 mt-2 font-display text-3xl text-forest">{{ genre }}</h3></div>
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5F7FA] text-xl text-forest transition group-hover:bg-forest group-hover:text-white" aria-hidden="true">&rarr;</span>
+            </a>
+        {% empty %}
+            <a class="group flex min-h-36 items-end justify-between gap-5 overflow-hidden rounded-2xl border border-[#E7EBF0] bg-white p-6 no-underline transition hover:-translate-y-1 hover:border-[#DDE5EE] hover:shadow-xl" href="{% url 'books:list' %}">
+                <div><span class="text-xs font-semibold uppercase tracking-[.16em] text-[#397FB5]">Every page, every possibility</span><h3 class="mb-0 mt-2 font-display text-3xl text-forest">Browse all books</h3></div>
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5F7FA] text-xl text-forest transition group-hover:bg-forest group-hover:text-white" aria-hidden="true">&rarr;</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-forest py-16 text-white sm:py-20">
+    <div class="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
+    <div class="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center lg:px-8">
+        <div><p class="text-xs font-semibold uppercase tracking-[.2em] text-[#C3DDF2]">Your next chapter starts here</p><h2 class="mt-3 font-display text-4xl sm:text-5xl">Take a look around.</h2><p class="mt-4 max-w-xl leading-7 text-white/70">Find a new voice, revisit an old favorite, or follow a title somewhere unexpected.</p></div>
+        <a class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-forest transition hover:-translate-y-0.5 hover:bg-[#F5F7FA]" href="{% url 'books:list' %}">Browse books <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ book.title }} | RiseVille{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 py-8 sm:py-10 lg:px-8">
+    <p class="mb-8"><a class="group inline-flex items-center gap-2 text-sm font-semibold text-forest no-underline transition hover:text-[#397FB5]" href="{% url 'books:list' %}"><span class="transition group-hover:-translate-x-1" aria-hidden="true">&larr;</span> Back to the collection</a></p>
+    <article class="grid items-start gap-10 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div class="relative mx-auto w-full max-w-[500px]">
+            <div class="absolute -bottom-4 -left-4 h-28 w-28 rounded-2xl border border-forest/15"></div>
+            <div class="relative grid min-h-[390px] place-items-center overflow-hidden rounded-2xl bg-[#EEF2F6] p-6 sm:min-h-[540px]">
+                {% if book.cover_image %}
+                    <img class="max-h-[680px] w-full object-contain drop-shadow-[0_24px_32px_rgba(24,44,32,.2)]" src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}">
+                {% else %}
+                    <div class="flex aspect-[3/4] w-full max-w-[340px] flex-col items-center justify-center gap-4 rounded-lg bg-[#E5EAF0] px-8 text-center text-forest shadow-xl"><span class="text-4xl text-[#397FB5]" aria-hidden="true">&#10047;</span><strong class="max-w-[12ch] font-display text-3xl leading-tight">{{ book.title }}</strong><span class="text-sm text-muted">{{ book.author }}</span></div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="pt-1">
+            {% if book.genre %}<p class="mb-4 inline-flex rounded-full bg-[#EEF2F6] px-4 py-2 text-xs font-semibold uppercase tracking-[.14em] text-forest">{{ book.genre }}</p>{% endif %}
+            <h1 class="font-display text-5xl leading-[1.08] text-[#263B52] sm:text-6xl">{{ book.title }}</h1>
+            <p class="mt-4 text-lg text-slate-500">by <span class="font-medium text-slate-700">{{ book.author }}</span></p>
+            {% if customer_rating %}
+                <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" aria-label="Average customer rating {{ customer_rating|floatformat:1 }} out of 5">
+                    <span class="relative inline-block whitespace-nowrap text-xl leading-none text-[#DCE3EB]" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;<span class="absolute left-0 top-0 overflow-hidden whitespace-nowrap text-[#397FB5]" style="width: {{ book.rating_percent }}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>
+                    <strong>{{ customer_rating|floatformat:1 }} / 5</strong><span class="text-slate-500">from {{ customer_rating_count }} customer rating{{ customer_rating_count|pluralize }}</span>
+                </p>
+            {% elif book.rating %}
+                <p class="mt-3 flex items-center gap-2 text-sm" aria-label="RiseVille rating {{ book.rating|floatformat:1 }} out of 5">
+                    <span class="relative inline-block whitespace-nowrap text-xl leading-none text-[#DCE3EB]" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;<span class="absolute left-0 top-0 overflow-hidden whitespace-nowrap text-[#397FB5]" style="width: {{ book.rating_percent }}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>
+                    <span class="text-slate-500">RiseVille rating: {{ book.rating|floatformat:1 }} / 5</span>
+                </p>
+            {% else %}<p class="mt-3 text-sm text-muted">No customer ratings yet</p>{% endif %}
+
+            <div class="mt-8 grid gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,.72fr)]">
+                <div class="min-w-0">
+                    <div class="flex overflow-x-auto border-b border-[#D9DFE7]" role="tablist" aria-label="Book information">
+                        <button class="shrink-0 border-b-2 border-forest px-4 py-3 text-sm font-semibold text-forest aria-selected:border-forest aria-selected:text-forest" id="book-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="book-panel-overview" tabindex="0">Overview</button>
+                        <button class="shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted hover:text-forest aria-selected:border-forest aria-selected:text-forest" id="book-tab-details" type="button" role="tab" aria-selected="false" aria-controls="book-panel-details" tabindex="-1">Details</button>
+                        <button class="shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted hover:text-forest aria-selected:border-forest aria-selected:text-forest" id="book-tab-ratings" type="button" role="tab" aria-selected="false" aria-controls="book-panel-ratings" tabindex="-1">Ratings{% if customer_rating_count %} ({{ customer_rating_count }}){% endif %}</button>
+                    </div>
+
+                    <section class="py-5" id="book-panel-overview" role="tabpanel" aria-labelledby="book-tab-overview" tabindex="0">
+                        <h2 class="font-display text-2xl text-forest">About this book</h2>
+                        {% if book.description %}<div class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">{{ book.description }}</div>{% else %}<p class="mt-4 text-sm leading-7 text-muted">A description for this book is on its way.</p>{% endif %}
+                    </section>
+
+                    <section class="hidden py-5" id="book-panel-details" role="tabpanel" aria-labelledby="book-tab-details" tabindex="0" hidden>
+                        <h2 class="font-display text-2xl text-forest">Book details</h2>
+                        <dl class="mt-4 divide-y divide-[#EFF2F5] border-y border-[#EFF2F5] text-sm">
+                            {% if book.published_date %}<div class="flex justify-between gap-4 py-3"><dt class="text-muted">Published</dt><dd class="m-0 text-right font-medium text-ink">{{ book.published_date|date:"F Y" }}</dd></div>{% endif %}
+                            {% if book.isbn %}<div class="flex justify-between gap-4 py-3"><dt class="text-muted">ISBN</dt><dd class="m-0 text-right font-medium text-ink">{{ book.isbn }}</dd></div>{% endif %}
+                            {% if book.genre %}<div class="flex justify-between gap-4 py-3"><dt class="text-muted">Genre</dt><dd class="m-0 text-right font-medium text-ink">{{ book.genre }}</dd></div>{% endif %}
+                            <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Availability</dt><dd class="m-0 text-right font-medium text-ink">{% if book.stock > 0 %}{{ book.stock }} in stock{% else %}Out of stock{% endif %}</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="hidden py-5" id="book-panel-ratings" role="tabpanel" aria-labelledby="book-tab-ratings" tabindex="0" hidden>
+                        <h2 class="font-display text-2xl text-forest">Customer ratings</h2>
+                        {% if customer_ratings %}
+                            <div class="mt-3 divide-y divide-[#EFF2F5]">
+                                {% for customer_rating in customer_ratings %}
+                                    <article class="py-4">
+                                        <div class="flex flex-wrap items-baseline justify-between gap-2"><h3 class="m-0 font-semibold text-ink">{{ customer_rating.display_name }}</h3><p class="m-0 text-xs text-muted">{{ customer_rating.created_at|date:"M j, Y" }}</p></div>
+                                        <p class="mb-0 mt-2 text-sm"><span class="text-[#397FB5]" aria-hidden="true">&#9733;</span> {{ customer_rating.rating|floatformat:1 }} / 5</p>
+                                        {% if customer_rating.comment %}<p class="mb-0 mt-2 text-sm leading-6 text-slate-600">{{ customer_rating.comment }}</p>{% endif %}
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        {% else %}<p class="mt-3 text-sm text-muted">No customer ratings yet. You can be the first.</p>{% endif %}
+                        <form class="mt-6 rounded-2xl border border-[#E7EBF0] bg-white p-5 shadow-sm" method="post">
+                            {% csrf_token %}
+                            <h3 class="font-display text-xl text-forest">Rate this book</h3>
+                            <p class="mt-2 text-xs leading-5 text-muted">Use a score from 1.0 to 5.0. If you have rated this book before, submit again to update your rating.</p>
+                            {% for field in rating_form %}
+                                <div class="mt-4"><label class="text-sm font-semibold text-ink" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="mb-0 mt-1 text-xs text-red-700">{{ error }}</p>{% endfor %}</div>
+                            {% endfor %}
+                            <button class="mt-5 w-full rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1C3C5D]" type="submit">Submit rating</button>
+                        </form>
+                    </section>
+                </div>
+
+                <aside class="h-fit rounded-2xl border border-[#E7EBF0] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(20,45,35,.4)]">
+                    <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#397FB5]">Your next read</p>
+                    <p class="mt-3 font-display text-3xl text-forest">GH&#8373;{{ book.price|floatformat:2 }}</p>
+                    {% if book.stock > 0 %}<p class="mt-4 flex items-center gap-2 text-sm text-forest"><span class="h-2 w-2 rounded-full bg-[#63856A]"></span>{{ book.stock }} in stock</p>{% else %}<p class="mt-4 flex items-center gap-2 text-sm text-muted"><span class="h-2 w-2 rounded-full bg-[#AEBAC8]"></span>Currently out of stock</p>{% endif %}
+                    {% if book.stock > 0 %}<form class="mt-6" action="{% url 'cart:add' book.pk %}" method="post">{% csrf_token %}<button class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-forest px-5 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#1C3C5D]" type="submit">Add to cart <span aria-hidden="true">&rarr;</span></button></form>{% else %}<p class="mb-0 mt-6 text-center text-sm font-semibold text-muted">Currently unavailable</p>{% endif %}
+                    <a class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E1E7EF] px-5 py-3 text-sm font-semibold text-forest no-underline transition hover:bg-[#F5F7FA]" href="{% url 'shop' %}">Continue shopping</a>
+                </aside>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{% static 'js/book-tabs.js' %}" defer></script>
+{% endblock %}
