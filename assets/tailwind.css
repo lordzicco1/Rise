@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@source "../templates";
+@source "../orders";
+
+@theme {
+    --color-paper: #F7F9FC;
+    --color-forest: #1F4E79;
+    --color-forest-soft: #4B83B3;
+    --color-ink: #24313D;
+    --color-muted: #6E7681;
+    --color-line: #D9DFE7;
+    --color-gold: #6FA9D2;
+    --font-display: Georgia, "Times New Roman", serif;
+}
