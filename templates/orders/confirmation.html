@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Order received | RiseVille{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl px-5 py-16 text-center sm:py-24">
+    <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#397FB5]">Order received</p>
+    <h1 class="mt-3 font-display text-4xl text-forest sm:text-5xl">Thank you, {{ order.full_name }}.</h1>
+    <p class="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted">Your order request is in. We’ll contact you at {{ order.email }} to confirm delivery and payment.</p>
+    <div class="mx-auto mt-8 max-w-xl rounded-2xl border border-[#E7EBF0] bg-white p-6 text-left shadow-sm">
+        <p class="mb-4 text-xs text-muted">Order reference: <strong class="font-mono text-ink">{{ order.reference }}</strong></p>
+        {% for item in order.items.all %}
+            <div class="flex justify-between gap-4 border-t border-[#EFF2F5] py-3 text-sm"><span>{{ item.quantity }} × {{ item.title }}</span><strong class="shrink-0 text-forest">GH&#8373;{{ item.line_total|floatformat:2 }}</strong></div>
+        {% endfor %}
+        <div class="flex justify-between border-t border-[#EFF2F5] pt-4 text-sm"><span class="text-muted">Subtotal</span><strong class="text-forest">GH&#8373;{{ order.subtotal|floatformat:2 }}</strong></div>
+    </div>
+    <a class="mt-7 inline-flex rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white no-underline hover:bg-[#1C3C5D]" href="{% url 'books:list' %}">Back to the shop</a>
+</section>
+{% endblock %}

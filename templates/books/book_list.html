@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Browse books | RiseVille{% endblock %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-[#142B42]">
+    <div class="absolute inset-0">
+        <img class="h-full w-full object-cover opacity-70" src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&amp;fit=crop&amp;w=2200&amp;q=80" alt="">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#142B42]/95 via-[#142B42]/80 to-[#142B42]/50"></div>
+    </div>
+    <div class="relative mx-auto max-w-7xl px-5 py-16 sm:py-20 lg:px-8">
+        <p class="text-xs font-semibold uppercase tracking-[.2em] text-[#C3DDF2]">The RiseVille collection</p>
+        <h1 class="mt-4 max-w-3xl font-display text-5xl leading-[1.06] text-white sm:text-6xl">Find a book<br><i class="font-normal text-[#C3DDF2]">for this moment.</i></h1>
+        <p class="mt-5 max-w-xl leading-7 text-white/75">Explore a considered collection of stories, ideas, and new perspectives.</p>
+    </div>
+</section>
+
+<section class="relative z-10 mx-auto -mt-5 max-w-7xl px-5 lg:px-8">
+    <form class="grid gap-3 rounded-2xl border border-[#E8EBEF] bg-white p-4 shadow-[0_24px_70px_-38px_rgba(20,45,35,.45)] sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(10rem,.8fr)_minmax(10rem,.8fr)_auto] lg:p-5" method="get" role="search">
+        <label class="flex min-w-0 items-center gap-3 rounded-xl border border-[#E1E7EF] px-3 focus-within:border-forest sm:col-span-2 lg:col-span-1">
+            <span class="text-xl text-forest" aria-hidden="true">⌕</span>
+            <span class="sr-only">Search books</span>
+            <input class="min-h-12 min-w-0 w-full border-0 bg-transparent text-sm outline-none placeholder:text-slate-400" id="book-search" type="search" name="q" value="{{ query }}" placeholder="Title, author, or genre">
+        </label>
+        <label class="sr-only" for="genre-filter">Filter by genre</label>
+        <select class="min-h-12 w-full rounded-xl border border-[#E1E7EF] bg-white px-3 text-sm text-slate-600 outline-forest" id="genre-filter" name="genre">
+            <option value="">All genres</option>
+            {% for genre in genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}
+        </select>
+        <label class="sr-only" for="sort-books">Sort books</label>
+        <select class="min-h-12 w-full rounded-xl border border-[#E1E7EF] bg-white px-3 text-sm text-slate-600 outline-forest" id="sort-books" name="sort">
+            <option value="title" {% if selected_sort == "title" %}selected{% endif %}>Title A to Z</option>
+            <option value="new" {% if selected_sort == "new" %}selected{% endif %}>Newest first</option>
+            <option value="price" {% if selected_sort == "price" %}selected{% endif %}>Price: low to high</option>
+        </select>
+        <button class="min-h-12 rounded-xl bg-forest px-7 text-sm font-semibold text-white transition hover:bg-[#1C3C5D]" type="submit">Find books <span class="ml-1" aria-hidden="true">&rarr;</span></button>
+    </form>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:pt-12 lg:px-8">
+    {% if books %}
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div><p class="mb-1 text-xs font-semibold uppercase tracking-[.18em] text-[#397FB5]">Your next read is here</p><h2 class="mb-0 font-display text-3xl text-[#263B52] sm:text-4xl">The collection</h2><p class="mb-0 mt-2 text-sm text-muted">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} found</p></div>
+            {% if query or selected_genre or selected_sort != "title" %}<a class="text-sm font-semibold text-forest no-underline transition hover:text-[#397FB5]" href="{% url 'books:list' %}">Clear filters <span aria-hidden="true">&times;</span></a>{% endif %}
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {% for book in books %}{% include "books/_book_card.html" with book=book %}{% endfor %}
+        </div>
+        {% if is_paginated %}
+            <nav class="mt-10 flex flex-wrap items-center justify-center gap-4 text-sm text-muted" aria-label="Catalog pages">
+                {% if page_obj.has_previous %}<a class="rounded-full border border-[#E1E7EE] px-5 py-2.5 font-semibold text-forest no-underline transition hover:border-forest hover:bg-white" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort|urlencode }}">&larr; Previous</a>{% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a class="rounded-full border border-[#E1E7EE] px-5 py-2.5 font-semibold text-forest no-underline transition hover:border-forest hover:bg-white" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort|urlencode }}">Next &rarr;</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="rounded-2xl border border-dashed border-[#DDE4ED] bg-white/80 px-6 py-14 text-center">
+            <span class="text-3xl text-[#397FB5]" aria-hidden="true">⌕</span>
+            <p class="mb-0 mt-4 font-display text-3xl text-forest">A fresh search</p>
+            <p class="mx-auto mb-0 mt-3 max-w-md text-sm leading-6 text-muted">No books match your search just yet. Try another title, author, or genre, or browse the full collection.</p>
+            <a class="mt-6 inline-flex rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white no-underline transition hover:bg-[#1C3C5D]" href="{% url 'books:list' %}">Explore all books</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

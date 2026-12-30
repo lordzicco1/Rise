@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | RiseVille{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 py-10 sm:py-12 lg:px-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-[#397FB5]">RiseVille</p>
+    <h1 class="font-display text-4xl text-forest sm:text-5xl">Checkout</h1>
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <form class="rounded-2xl border border-[#E7EBF0] bg-white p-5 shadow-sm sm:p-8" method="post">
+            {% csrf_token %}
+            <h2 class="mb-6 font-display text-2xl text-forest">Delivery details</h2>
+            {% for field in form %}
+                <div class="mb-5">
+                    <label class="text-sm font-semibold text-ink" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="mb-0 mt-1 text-xs text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <div class="rounded-xl bg-[#F8F9FB] p-4 text-xs leading-5 text-muted">This submits an order request. RiseVille will contact you to confirm delivery and payment.</div>
+            <button class="mt-6 w-full rounded-lg bg-forest px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#1C3C5D]" type="submit">Place order request</button>
+        </form>
+        <aside class="rounded-2xl border border-[#E7EBF0] bg-white p-6 shadow-sm">
+            <h2 class="font-display text-2xl text-forest">Your order</h2>
+            <div class="mt-5 divide-y divide-[#EFF2F5] border-y border-[#EFF2F5]">
+                {% for item in items %}
+                    <div class="flex justify-between gap-4 py-3 text-sm"><span class="text-[#4A5665]">{{ item.quantity }} × {{ item.book.title }}</span><strong class="shrink-0 text-forest">GH&#8373;{{ item.subtotal|floatformat:2 }}</strong></div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 flex justify-between text-sm"><span class="text-muted">Subtotal</span><strong class="text-forest">GH&#8373;{{ subtotal|floatformat:2 }}</strong></div>
+        </aside>
+    </div>
+</section>
+{% endblock %}
